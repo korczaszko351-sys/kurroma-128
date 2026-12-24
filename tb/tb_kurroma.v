@@ -182,6 +182,9 @@ module tb_kurroma;
         chk(u_top.u_core.u_rf.regs[11], 128'd12,        128'd12);
         chk(u_top.u_core.u_rf.regs[13], 128'd12,        128'd13);
         chk(u_top.u_core.u_rf.regs[28], 128'd10,        128'd14);
+        chk(u_top.u_core.u_rf.regs[2],  128'hFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFAB, 128'd15);
+        chk(u_top.u_core.u_rf.regs[4],  128'hFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF80, 128'd16);
+        chk(u_top.u_core.u_rf.regs[5],  128'h0000000000000000000000000000005A, 128'd17);
 
         $display("");
         $display("===== PODSUMOWANIE =====");
