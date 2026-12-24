@@ -25,7 +25,7 @@ sudo apt install verilator yosys python3
 ./scripts/build.sh sim
 ```
 
-Oczekiwany wynik: **17/17 testów PASS**, `WSZYSTKIE TESTY PRZESZLY`.
+Oczekiwany wynik: **18/18 testów PASS**, `WSZYSTKIE TESTY PRZESZLY`.
 
 Testbench sprawdza m.in.:
 
