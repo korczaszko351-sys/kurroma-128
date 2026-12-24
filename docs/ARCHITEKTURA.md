@@ -335,7 +335,7 @@ openFPGALoader -b arty_a7_100t vivado/kurroma128.runs/impl_1/kurroma_wrapper.bit
 
 1. **Brak cache** — każdy dostęp do pamięci to pełny cykl.
 2. **Brak dzielenia sprzętowego** — `DIV`/`REM` → trap, procedura programowa.
-3. **Brak `EXC_MISALIGN`** — adresy są maskowane, nie zgłaszane.
+3. `LW`/`SW` wymagają wyrównania do 16 B; `LB`/`SB` mają dostęp bajtowy.
 4. **Brak MMU** — adres 50-bitowy to adres fizyczny w przestrzeni rdzenia;
    translacja na plik/zram odbywa się w warstwie HRAM, nie w rdzeniu.
 5. **MUL 128×128 kombinacyjny** — 16 mnożeń 32×32 w jednym cyklu; to
