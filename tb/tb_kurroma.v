@@ -53,8 +53,12 @@ module tb_kurroma;
                     for (j = 0; j < 64; j = j + 1)
                         if (!hram_val[j] && slot < 0) slot = j;
                 if (slot >= 0) begin
+                    if (!hram_val[slot])
+                        hram_dat[slot] = 128'd0;
                     hram_tag[slot] = hram_addr;
-                    hram_dat[slot] = hram_wdata;
+                    for (lane = 0; lane < 16; lane = lane + 1)
+                        if (hram_be[lane])
+                            hram_dat[slot][lane*8 +: 8] = hram_wdata[lane*8 +: 8];
                     hram_val[slot] = 1'b1;
                 end
                 hram_writes = hram_writes + 1;
