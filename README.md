@@ -33,7 +33,8 @@ Testbench sprawdza m.in.:
 - mnożenie 128×128 z wynikiem powyżej 64 bitów (2^40 · 2^40 = 2^80)
 - przesunięcia do 100 bitów
 - zapis/odczyt BRAM pod adresem `0x100`
-- **dostęp do adresu powyżej 2^48** przez mostek HRAM
+- `SB`/`LB` dla różnych lane'ów, zachowanie sąsiednich bajtów i sign-extension
+- **dostęp do adresu powyżej 2^48** przez mostek HRAM, także przez `SB`/`LB`
 - pętlę z licznikiem (10 iteracji)
 
 ## 2. Synteza
