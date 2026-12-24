@@ -26,7 +26,7 @@ module tb_kurroma;
     reg [49:0]  hram_tag [0:63];
     reg [127:0] hram_dat [0:63];
     reg         hram_val [0:63];
-    integer i, j;
+    integer i, j, lane;
 
     initial begin
         for (i = 0; i < 64; i = i + 1) begin
