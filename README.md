@@ -113,7 +113,7 @@ keystore przy pierwszym buildzie produkcyjnym. Własny klucz:
 
 | Deklaracja | Status |
 | --- | --- |
-| ALU 128-bit, 32 rejestry × 128 b | **realne** — 14/14 testów w symulacji |
+| ALU 128-bit, 32 rejestry × 128 b | **realne** — testy symulacyjne (wynik CI w PR) |
 | 50-bitowy PC i adres | **realne** — test dostępu powyżej 2^48 przechodzi |
 | Synteza na Artix-7 | **realne** — Yosys, raport w `reports/` |
 | WNS / Fmax | **nie zmierzone** — wymaga Vivado |
