@@ -12,6 +12,7 @@ module tb_kurroma;
 
     wire [49:0]  hram_addr;
     wire [127:0] hram_wdata;
+    wire [15:0]  hram_be;
     wire         hram_we, hram_re;
     reg  [127:0] hram_rdata;
     reg          hram_ready, hram_fault;
