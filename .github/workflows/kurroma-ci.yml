@@ -22,6 +22,6 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y verilator yosys python3
       - name: Verilator simulation
-        run: ./scripts/build.sh sim
+        run: bash scripts/build.sh sim
       - name: Yosys synthesis
-        run: ./scripts/build.sh synth
+        run: bash scripts/build.sh synth
