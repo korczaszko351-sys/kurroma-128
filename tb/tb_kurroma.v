@@ -101,6 +101,13 @@ module tb_kurroma;
         .bram_hits(bram_hits), .ddr_access(ddr_access)
     );
 
+    always @(posedge clk) begin
+        if (app_wdf_wren) begin
+            last_ddr_mask <= app_wdf_mask;
+            ddr_byte_writes <= ddr_byte_writes + 1;
+        end
+    end
+
     always #5 clk = ~clk;
 
     // ---- loader: wczytaj hex do imem przez port ld_* ----
