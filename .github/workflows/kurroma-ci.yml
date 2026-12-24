@@ -1,0 +1,27 @@
+name: Kurroma-128 RTL CI
+
+on:
+  push:
+    branches:
+      - "**"
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  rtl:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y verilator yosys python3
+      - name: Verilator simulation
+        run: bash scripts/build.sh sim
+      - name: Yosys synthesis
+        run: bash scripts/build.sh synth

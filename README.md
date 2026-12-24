@@ -25,7 +25,7 @@ sudo apt install verilator yosys python3
 ./scripts/build.sh sim
 ```
 
-Oczekiwany wynik: **14/14 testów PASS**, `WSZYSTKIE TESTY PRZESZLY`.
+Oczekiwany wynik: **18/18 testów PASS**, `WSZYSTKIE TESTY PRZESZLY`.
 
 Testbench sprawdza m.in.:
 
@@ -33,7 +33,9 @@ Testbench sprawdza m.in.:
 - mnożenie 128×128 z wynikiem powyżej 64 bitów (2^40 · 2^40 = 2^80)
 - przesunięcia do 100 bitów
 - zapis/odczyt BRAM pod adresem `0x100`
-- **dostęp do adresu powyżej 2^48** przez mostek HRAM
+- `SB`/`LB` dla różnych lane'ów, zachowanie sąsiednich bajtów i sign-extension
+- aktywne-niskie `app_wdf_mask` dla pojedynczego bajtu na interfejsie DDR3 MIG
+- **dostęp do adresu powyżej 2^48** przez mostek HRAM, także przez `SB`/`LB`
 - pętlę z licznikiem (10 iteracji)
 
 ## 2. Synteza
@@ -112,7 +114,7 @@ keystore przy pierwszym buildzie produkcyjnym. Własny klucz:
 
 | Deklaracja | Status |
 | --- | --- |
-| ALU 128-bit, 32 rejestry × 128 b | **realne** — 14/14 testów w symulacji |
+| ALU 128-bit, 32 rejestry × 128 b | **realne** — testy symulacyjne (wynik CI w PR) |
 | 50-bitowy PC i adres | **realne** — test dostępu powyżej 2^48 przechodzi |
 | Synteza na Artix-7 | **realne** — Yosys, raport w `reports/` |
 | WNS / Fmax | **nie zmierzone** — wymaga Vivado |

@@ -54,7 +54,27 @@ ADDI  r12, r12, 0x20      # +32
 SW    r3, 0(r12)          # zapis przez HRAM
 LW    r13, 0(r12)         # odczyt przez HRAM
 
-# --- T10: petla z licznikiem ---
+# --- T10: dostep bajtowy BRAM: niezalezne lane'y i sign-extension ---
+LI    r30, 0x110
+LI    r31, 0xAB
+SB    r31, 5(r30)
+LB    r2, 5(r30)          # zachowanie lane 5 po kolejnym zapisie
+LI    r31, 0x80
+SB    r31, 6(r30)
+LB    r4, 6(r30)          # LB musi rozszerzyc znak 0x80
+
+# --- T11: dostep bajtowy HRAM ---
+LI    r31, 0x5A
+SB    r31, 5(r12)
+LB    r5, 5(r12)
+
+# --- T12: byte-enable na kanale zapisu DDR3 MIG ---
+LI    r30, 0x100
+SLLI  r30, r30, 16       # 0x01000000: obszar DDR3
+LI    r31, 0x3C
+SB    r31, 9(r30)        # MIG app_wdf_mask powinien zamaskowac lane 9
+
+# --- T13: petla z licznikiem ---
 LI    r28, 0
 LI    r29, 10
 loop:

@@ -24,11 +24,13 @@ module kurroma_top #(
     input  wire        app_rd_data_valid,
     output wire [127:0] app_wdf_data,
     output wire        app_wdf_wren,
+    output wire [15:0] app_wdf_mask,
     input  wire        app_wdf_rdy,
 
     // mostek HRAM (50-bit adres, 128-bit dane)
     output wire [49:0] hram_addr,
     output wire [127:0] hram_wdata,
+    output wire [15:0] hram_be,
     output wire        hram_we,
     output wire        hram_re,
     input  wire [127:0] hram_rdata,
@@ -48,7 +50,7 @@ module kurroma_top #(
 
     wire [49:0]  dmem_addr;
     wire [127:0] dmem_wdata;
-    wire [3:0]   dmem_be;
+    wire [15:0]  dmem_be;
     wire         dmem_we, dmem_re;
     wire [127:0] dmem_rdata;
     wire         dmem_ready, dmem_fault;
@@ -94,13 +96,14 @@ module kurroma_top #(
         .app_addr(app_addr), .app_cmd(app_cmd), .app_en(app_en),
         .app_rdy(app_rdy), .app_rd_data(app_rd_data),
         .app_rd_data_valid(app_rd_data_valid),
-        .app_wdf_data(app_wdf_data), .app_wdf_wren(app_wdf_wren),
+        .app_wdf_data(app_wdf_data), .app_wdf_wren(app_wdf_wren), .app_wdf_mask(app_wdf_mask),
         .app_wdf_rdy(app_wdf_rdy),
         .bram_hits(bram_hits), .ddr_access(ddr_access)
     );
 
     assign hram_addr  = dmem_addr;
     assign hram_wdata = dmem_wdata;
+    assign hram_be    = dmem_be;
     assign hram_we    = dmem_we && to_hram;
     assign hram_re    = dmem_re && to_hram;
 

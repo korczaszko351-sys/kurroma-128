@@ -12,6 +12,7 @@ module tb_kurroma;
 
     wire [49:0]  hram_addr;
     wire [127:0] hram_wdata;
+    wire [15:0]  hram_be;
     wire         hram_we, hram_re;
     reg  [127:0] hram_rdata;
     reg          hram_ready, hram_fault;
@@ -20,12 +21,16 @@ module tb_kurroma;
     wire        halted;
     wire [63:0] instret;
     wire [63:0] bram_hits, ddr_access;
+    wire        app_wdf_wren;
+    wire [15:0] app_wdf_mask;
+    reg  [15:0] last_ddr_mask = 16'hffff;
+    integer ddr_byte_writes = 0;
 
     // --- model HRAM: 64 wpisy, adresy >= 2^32 ---
     reg [49:0]  hram_tag [0:63];
     reg [127:0] hram_dat [0:63];
     reg         hram_val [0:63];
-    integer i, j;
+    integer i, j, lane;
 
     initial begin
         for (i = 0; i < 64; i = i + 1) begin
@@ -52,8 +57,12 @@ module tb_kurroma;
                     for (j = 0; j < 64; j = j + 1)
                         if (!hram_val[j] && slot < 0) slot = j;
                 if (slot >= 0) begin
+                    if (!hram_val[slot])
+                        hram_dat[slot] = 128'd0;
                     hram_tag[slot] = hram_addr;
-                    hram_dat[slot] = hram_wdata;
+                    for (lane = 0; lane < 16; lane = lane + 1)
+                        if (hram_be[lane])
+                            hram_dat[slot][lane*8 +: 8] = hram_wdata[lane*8 +: 8];
                     hram_val[slot] = 1'b1;
                 end
                 hram_writes = hram_writes + 1;
@@ -84,13 +93,20 @@ module tb_kurroma;
         .ld_we(ld_we), .ld_addr(ld_addr), .ld_data(ld_data),
         .app_addr(), .app_cmd(), .app_en(),
         .app_rdy(1'b1), .app_rd_data(128'd0), .app_rd_data_valid(1'b0),
-        .app_wdf_data(), .app_wdf_wren(), .app_wdf_rdy(1'b1),
-        .hram_addr(hram_addr), .hram_wdata(hram_wdata),
+        .app_wdf_data(), .app_wdf_wren(app_wdf_wren), .app_wdf_mask(app_wdf_mask), .app_wdf_rdy(1'b1),
+        .hram_addr(hram_addr), .hram_wdata(hram_wdata), .hram_be(hram_be),
         .hram_we(hram_we), .hram_re(hram_re),
         .hram_rdata(hram_rdata), .hram_ready(hram_ready), .hram_fault(hram_fault),
         .pc_out(pc_out), .halted(halted), .instret(instret),
         .bram_hits(bram_hits), .ddr_access(ddr_access)
     );
+
+    always @(posedge clk) begin
+        if (app_wdf_wren) begin
+            last_ddr_mask <= app_wdf_mask;
+            ddr_byte_writes <= ddr_byte_writes + 1;
+        end
+    end
 
     always #5 clk = ~clk;
 
@@ -177,6 +193,16 @@ module tb_kurroma;
         chk(u_top.u_core.u_rf.regs[11], 128'd12,        128'd12);
         chk(u_top.u_core.u_rf.regs[13], 128'd12,        128'd13);
         chk(u_top.u_core.u_rf.regs[28], 128'd10,        128'd14);
+        chk(u_top.u_core.u_rf.regs[2],  128'hFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFAB, 128'd15);
+        chk(u_top.u_core.u_rf.regs[4],  128'hFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF80, 128'd16);
+        chk(u_top.u_core.u_rf.regs[5],  128'h0000000000000000000000000000005A, 128'd17);
+        checks = checks + 1;
+        if (ddr_byte_writes > 0 && last_ddr_mask === 16'hfdff)
+            $display("PASS [18] DDR3 byte mask lane 9 = 0");
+        else begin
+            errors = errors + 1;
+            $display("FAIL [18] DDR3 mask writes=%0d mask=0x%04x expected=0xfdff", ddr_byte_writes, last_ddr_mask);
+        end
 
         $display("");
         $display("===== PODSUMOWANIE =====");

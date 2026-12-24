@@ -142,11 +142,13 @@ Format (32 bity):
 | --- | --- | --- |
 | `LW rd, imm(rs1)` | `0x17` | rd = mem128[rs1 + sext(imm)] |
 | `SW rs2, imm(rs1)` | `0x18` | mem128[rs1 + sext(imm)] = rs2 |
-| `LB rd, imm(rs1)` | `0x19` | jak LW (bajt w ramce 128 b) |
-| `SB rs2, imm(rs1)` | `0x1A` | jak SW |
+| `LB rd, imm(rs1)` | `0x19` | odczyt bajtu z lane `EA[3:0]`, sign-extension do 128 bitów |
+| `SB rs2, imm(rs1)` | `0x1A` | zapis jednego bajtu do lane `EA[3:0]` |
 
 Adres efektywny jest liczony w 128 bitach; jeśli wynik nie mieści się
 w 50 bitach (`ea_full[127:50] != 0`), rdzeń zgłasza trap `EXC_LOAD`/`EXC_STORE`.
+`LW`/`SW` wymagają wyrównania do 16 bajtów; niewyrównany dostęp zgłasza
+`EXC_MISALIGN`. `LB`/`SB` obsługują dowolny offset bajtowy w słowie 16 B.
 
 ### 4.4 Sterowanie
 
@@ -333,7 +335,7 @@ openFPGALoader -b arty_a7_100t vivado/kurroma128.runs/impl_1/kurroma_wrapper.bit
 
 1. **Brak cache** — każdy dostęp do pamięci to pełny cykl.
 2. **Brak dzielenia sprzętowego** — `DIV`/`REM` → trap, procedura programowa.
-3. **Brak `EXC_MISALIGN`** — adresy są maskowane, nie zgłaszane.
+3. `LW`/`SW` wymagają wyrównania do 16 B; `LB`/`SB` mają dostęp bajtowy.
 4. **Brak MMU** — adres 50-bitowy to adres fizyczny w przestrzeni rdzenia;
    translacja na plik/zram odbywa się w warstwie HRAM, nie w rdzeniu.
 5. **MUL 128×128 kombinacyjny** — 16 mnożeń 32×32 w jednym cyklu; to
