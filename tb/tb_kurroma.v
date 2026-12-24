@@ -90,7 +90,7 @@ module tb_kurroma;
         .app_addr(), .app_cmd(), .app_en(),
         .app_rdy(1'b1), .app_rd_data(128'd0), .app_rd_data_valid(1'b0),
         .app_wdf_data(), .app_wdf_wren(), .app_wdf_mask(), .app_wdf_rdy(1'b1),
-        .hram_addr(hram_addr), .hram_wdata(hram_wdata),
+        .hram_addr(hram_addr), .hram_wdata(hram_wdata), .hram_be(hram_be),
         .hram_we(hram_we), .hram_re(hram_re),
         .hram_rdata(hram_rdata), .hram_ready(hram_ready), .hram_fault(hram_fault),
         .pc_out(pc_out), .halted(halted), .instret(instret),
