@@ -34,6 +34,7 @@ Testbench sprawdza m.in.:
 - przesunięcia do 100 bitów
 - zapis/odczyt BRAM pod adresem `0x100`
 - `SB`/`LB` dla różnych lane'ów, zachowanie sąsiednich bajtów i sign-extension
+- aktywne-niskie `app_wdf_mask` dla pojedynczego bajtu na interfejsie DDR3 MIG
 - **dostęp do adresu powyżej 2^48** przez mostek HRAM, także przez `SB`/`LB`
 - pętlę z licznikiem (10 iteracji)
 
