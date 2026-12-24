@@ -47,7 +47,7 @@ module memctrl128 #(
 
     // BRAM: kazdy bit be steruje dokladnie jednym bajtem.
     always @(posedge clk) begin
-        if (we && in_bram) begin
+        if (we && in_bram && req_armed) begin
             for (lane = 0; lane < 16; lane = lane + 1)
                 if (be[lane])
                     mem[widx][lane*8 +: 8] <= wdata[lane*8 +: 8];
