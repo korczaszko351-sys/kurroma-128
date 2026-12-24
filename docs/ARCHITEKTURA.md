@@ -147,6 +147,8 @@ Format (32 bity):
 
 Adres efektywny jest liczony w 128 bitach; jeśli wynik nie mieści się
 w 50 bitach (`ea_full[127:50] != 0`), rdzeń zgłasza trap `EXC_LOAD`/`EXC_STORE`.
+`LW`/`SW` wymagają wyrównania do 16 bajtów; niewyrównany dostęp zgłasza
+`EXC_MISALIGN`. `LB`/`SB` obsługują dowolny offset bajtowy w słowie 16 B.
 
 ### 4.4 Sterowanie
 
