@@ -21,6 +21,10 @@ module tb_kurroma;
     wire        halted;
     wire [63:0] instret;
     wire [63:0] bram_hits, ddr_access;
+    wire        app_wdf_wren;
+    wire [15:0] app_wdf_mask;
+    reg  [15:0] last_ddr_mask = 16'hffff;
+    integer ddr_byte_writes = 0;
 
     // --- model HRAM: 64 wpisy, adresy >= 2^32 ---
     reg [49:0]  hram_tag [0:63];
