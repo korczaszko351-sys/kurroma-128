@@ -68,7 +68,13 @@ LI    r31, 0x5A
 SB    r31, 5(r12)
 LB    r5, 5(r12)
 
-# --- T12: petla z licznikiem ---
+# --- T12: byte-enable na kanale zapisu DDR3 MIG ---
+LI    r30, 0x100
+SLLI  r30, r30, 16       # 0x01000000: obszar DDR3
+LI    r31, 0x3C
+SB    r31, 9(r30)        # MIG app_wdf_mask powinien zamaskowac lane 9
+
+# --- T13: petla z licznikiem ---
 LI    r28, 0
 LI    r29, 10
 loop:
