@@ -17,7 +17,7 @@ module kurroma_core (
     // --- interfejs pamieci danych (16 B = 128 bit) ---
     output reg  [49:0]  dmem_addr,
     output reg  [127:0] dmem_wdata,
-    output reg  [3:0]   dmem_be,
+    output reg  [15:0]  dmem_be,
     output reg          dmem_we,
     output reg          dmem_re,
     input  wire [127:0] dmem_rdata,
@@ -114,6 +114,7 @@ module kurroma_core (
     wire [127:0] ea_full = rs1_val + d_imm;
     wire [49:0]  ea      = ea_full[49:0];
     wire         ea_overflow = (ea_full[127:50] != 78'd0);
+    wire [127:0] load_byte_shifted = dmem_rdata >> (ea[3:0] * 8);
 
     // ---------------- warunki skoku ----------------
     wire br_eq  = (rs1_val == rs2_val);
@@ -141,7 +142,7 @@ module kurroma_core (
             imem_req   <= 1'b0;
             dmem_addr  <= 50'd0;
             dmem_wdata <= 128'd0;
-            dmem_be    <= 4'd0;
+            dmem_be    <= 16'd0;
             dmem_we    <= 1'b0;
             dmem_re    <= 1'b0;
             wb_addr    <= 5'd0;
@@ -321,11 +322,21 @@ module kurroma_core (
                     pc           <= tvec;
                     mem_started  <= 1'b0;
                     state        <= S_FETCH;
+                end else if ((d_op == `OP_LW || d_op == `OP_SW) && (ea[3:0] != 4'd0)) begin
+                    // LW/SW operuja na pelnym 128-bitowym slowie i wymagaja
+                    // wyrownania do 16 bajtow. LB/SB moga adresowac dowolny bajt.
+                    trap_pc_r    <= pc;
+                    trap_cause_r <= `EXC_MISALIGN;
+                    trap_r       <= 1'b1;
+                    pc           <= tvec;
+                    mem_started  <= 1'b0;
+                    state        <= S_FETCH;
                 end else if (!mem_started) begin
-                    // cykl 1: wystaw adres i sterowanie
-                    dmem_addr    <= ea;
-                    dmem_wdata   <= rs2_val;
-                    dmem_be      <= 4'b1111;
+                    // Magistrala pamieci jest adresowana slowami 16 B.
+                    // Lane bajtu wybiera ea[3:0], a adres przekazujemy wyrownany.
+                    dmem_addr    <= {ea[49:4], 4'd0};
+                    dmem_wdata   <= (d_op == `OP_SB) ? (rs2_val << (ea[3:0] * 8)) : rs2_val;
+                    dmem_be      <= (d_op == `OP_SB) ? (16'h0001 << ea[3:0]) : 16'hffff;
                     dmem_we      <= (d_op == `OP_SW || d_op == `OP_SB);
                     dmem_re      <= (d_op == `OP_LW || d_op == `OP_LB);
                     mem_started  <= 1'b1;
@@ -342,8 +353,10 @@ module kurroma_core (
                             pc           <= tvec;
                             state        <= S_FETCH;
                         end else begin
-                            if (d_op == `OP_LW || d_op == `OP_LB)
+                            if (d_op == `OP_LW)
                                 wb_data <= dmem_rdata;
+                            else if (d_op == `OP_LB)
+                                wb_data <= {{120{load_byte_shifted[7]}}, load_byte_shifted[7:0]};
                             state <= S_WB;
                         end
                     end
