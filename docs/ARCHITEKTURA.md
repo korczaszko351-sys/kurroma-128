@@ -142,8 +142,8 @@ Format (32 bity):
 | --- | --- | --- |
 | `LW rd, imm(rs1)` | `0x17` | rd = mem128[rs1 + sext(imm)] |
 | `SW rs2, imm(rs1)` | `0x18` | mem128[rs1 + sext(imm)] = rs2 |
-| `LB rd, imm(rs1)` | `0x19` | jak LW (bajt w ramce 128 b) |
-| `SB rs2, imm(rs1)` | `0x1A` | jak SW |
+| `LB rd, imm(rs1)` | `0x19` | odczyt bajtu z lane `EA[3:0]`, sign-extension do 128 bitów |
+| `SB rs2, imm(rs1)` | `0x1A` | zapis jednego bajtu do lane `EA[3:0]` |
 
 Adres efektywny jest liczony w 128 bitach; jeśli wynik nie mieści się
 w 50 bitach (`ea_full[127:50] != 0`), rdzeń zgłasza trap `EXC_LOAD`/`EXC_STORE`.
