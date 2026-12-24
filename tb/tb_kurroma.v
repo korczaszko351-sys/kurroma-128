@@ -196,6 +196,13 @@ module tb_kurroma;
         chk(u_top.u_core.u_rf.regs[2],  128'hFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFAB, 128'd15);
         chk(u_top.u_core.u_rf.regs[4],  128'hFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF80, 128'd16);
         chk(u_top.u_core.u_rf.regs[5],  128'h0000000000000000000000000000005A, 128'd17);
+        checks = checks + 1;
+        if (ddr_byte_writes > 0 && last_ddr_mask === 16'hfdff)
+            $display("PASS [18] DDR3 byte mask lane 9 = 0");
+        else begin
+            errors = errors + 1;
+            $display("FAIL [18] DDR3 mask writes=%0d mask=0x%04x expected=0xfdff", ddr_byte_writes, last_ddr_mask);
+        end
 
         $display("");
         $display("===== PODSUMOWANIE =====");
